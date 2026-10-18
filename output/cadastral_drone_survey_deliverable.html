@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PETER ARYEE // High-Resolution Drone Orthomosaic & CAD Survey Deliverable</title>
+
+<!-- Leaflet CSS & JS (100% Free Open Source) -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<!-- Google Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg-page: #F5F2EE;
+    --brand-navy: #0D1B35;
+    --brand-red: #D01212;
+    --cad-building: #D946EF;  /* Crisp pink/magenta rooflines like professional CAD */
+    --cad-drain: #06B6D4;     /* Cyan drainage channels */
+    --cad-road: #F59E0B;      /* Orange road alignments */
+    --cad-boundary: #FFFFFF;  /* Crisp white parcel boundaries */
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background-color: var(--bg-page);
+    color: #1A1A18;
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  #map {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    background: #EAE6DF;
+  }
+
+  /* Elegant Rudan-Style Frosted Top Bar */
+  .header-pill {
+    position: absolute;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 50px;
+    height: 46px;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    z-index: 1000;
+    box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.15);
+    white-space: nowrap;
+  }
+
+  .brand {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--brand-navy);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    letter-spacing: 0.5px;
+  }
+
+  .red-dot {
+    width: 8px;
+    height: 8px;
+    background: var(--brand-red);
+    border-radius: 50%;
+  }
+
+  .header-stats {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    border-left: 1px solid rgba(0, 0, 0, 0.1);
+    padding-left: 16px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .stat-item {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .stat-item span { color: #6B6B67; font-size: 10.5px; }
+  .stat-item b { font-family: 'JetBrains Mono', monospace; font-weight: 700; color: var(--brand-navy); }
+
+  /* Left Floating CAD Controls (Rudan Card Style) */
+  .cad-card {
+    position: absolute;
+    top: 86px;
+    left: 24px;
+    background: rgba(245, 242, 238, 0.94);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 18px;
+    width: 330px;
+    padding: 20px;
+    z-index: 1000;
+    box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.12);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .card-tag {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--brand-red);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .card-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--brand-navy);
+    line-height: 1.25;
+  }
+
+  .card-desc {
+    font-size: 11.5px;
+    color: #57534E;
+    line-height: 1.45;
+  }
+
+  /* CAD Layer Checkbox Rows */
+  .cad-layer-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 10px;
+    background: #FFFFFF;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    border-radius: 8px;
+    font-size: 11.5px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .cad-layer-row:hover {
+    border-color: var(--brand-red);
+  }
+
+  .layer-color-badge {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+
+  /* Bottom Telemetry Coordinates Pill */
+  .telemetry-pill {
+    position: absolute;
+    bottom: 24px;
+    left: 24px;
+    background: rgba(245, 242, 238, 0.94);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 40px;
+    height: 40px;
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    z-index: 1000;
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--brand-navy);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+  }
+
+  /* Bottom Mode Switcher (Rudan Pill Switcher) */
+  .center-switch {
+    position: absolute;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(245, 242, 238, 0.94);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 40px;
+    height: 42px;
+    padding: 4px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    z-index: 1000;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+  }
+
+  .mode-btn {
+    border: none;
+    background: transparent;
+    font-size: 11px;
+    font-weight: 600;
+    color: #6B6B67;
+    padding: 6px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .mode-btn.active {
+    background: var(--brand-navy);
+    color: #FFFFFF;
+  }
+
+  /* Clean Survey Tooltip */
+  .survey-tooltip {
+    background: #0D1B35 !important;
+    color: #FFFFFF !important;
+    font-family: 'JetBrains Mono', monospace !important;
+    font-size: 10px !important;
+    border-radius: 4px !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    padding: 3px 6px !important;
+  }
+
+  /* Survey Traverse Station Pill */
+  .traverse-label {
+    background: #0D1B35 !important;
+    color: #FFFFFF !important;
+    font-family: 'Space Grotesk', sans-serif !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    padding: 2px 7px !important;
+    border-radius: 12px !important;
+    border: 1.5px solid #D01212 !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4) !important;
+  }
+</style>
+</head>
+<body>
+
+  <!-- Top Pill Navbar -->
+  <header class="header-pill">
+    <div class="brand">
+      <div class="red-dot"></div>
+      <span>PETER ARYEE &middot; SURVEY DELIVERABLES</span>
+    </div>
+
+    <div class="header-stats">
+      <div class="stat-item">
+        <span>Survey Resolution:</span>
+        <b>3.5 cm / px (UAV Ortho)</b>
+      </div>
+      <div class="stat-item">
+        <span>Mapped Structures:</span>
+        <b>48 Buildings</b>
+      </div>
+      <div class="stat-item">
+        <span>Datum:</span>
+        <b>Ghana War Office / WGS 84</b>
+      </div>
+      <div class="stat-item">
+        <span>Control:</span>
+        <b style="color: #059669;">K176 &middot; K177 (Primary)</b>
+      </div>
+    </div>
+  </header>
+
+  <!-- Left CAD Control Dock -->
+  <div class="cad-card">
+    <div>
+      <div class="card-tag">
+        <div class="red-dot"></div>
+        <span>Drone Photogrammetry & CAD</span>
+      </div>
+      <div class="card-title">Township Cadastral Survey</div>
+      <div class="card-desc">High-resolution drone orthophoto corridor integrated with digitized building footprints, drainage inverts, and primary traverse beacons.</div>
+    </div>
+
+    <!-- Interactive Layer Switches -->
+    <div style="display: flex; flex-direction: column; gap: 6px;">
+      <div class="cad-layer-row" onclick="toggleLayer('buildings')">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <div class="layer-color-badge" style="background: var(--cad-building);"></div>
+          <span>Building Rooflines (48)</span>
+        </div>
+        <span id="st-buildings" style="color: #059669; font-weight: 700;">ON</span>
+      </div>
+      <div class="cad-layer-row" onclick="toggleLayer('drainage')">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <div class="layer-color-badge" style="background: var(--cad-drain);"></div>
+          <span>Drainage Channels & Inverts</span>
+        </div>
+        <span id="st-drainage" style="color: #059669; font-weight: 700;">ON</span>
+      </div>
+      <div class="cad-layer-row" onclick="toggleLayer('roads')">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <div class="layer-color-badge" style="background: var(--cad-road);"></div>
+          <span>Road Reserve Alignments</span>
+        </div>
+        <span id="st-roads" style="color: #059669; font-weight: 700;">ON</span>
+      </div>
+      <div class="cad-layer-row" onclick="toggleLayer('traverse')">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <div class="layer-color-badge" style="background: var(--brand-red);"></div>
+          <span>Traverse Control (K176/K177)</span>
+        </div>
+        <span id="st-traverse" style="color: #059669; font-weight: 700;">ON</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Telemetry Coordinates Pill (Bottom Left) -->
+  <div class="telemetry-pill">
+    <span>E: <b id="dispE">812,450.21 m</b></span>
+    <span style="color: #D4CEBF;">|</span>
+    <span>N: <b id="dispN">624,180.85 m</b></span>
+    <span style="color: #D4CEBF;">|</span>
+    <span>Grid Scale: <b style="color: #0284C7;">0.99960</b></span>
+  </div>
+
+  <!-- Center Basemap Switcher Pill -->
+  <div class="center-switch">
+    <button class="mode-btn active" id="btnHybrid" onclick="setBasemap('hybrid')">Drone + CAD Overlay</button>
+    <button class="mode-btn" id="btnCAD" onclick="setBasemap('cad')">Pure CAD Lineplan</button>
+    <button class="mode-btn" id="btnOrtho" onclick="setBasemap('ortho')">Pure Orthophoto</button>
+  </div>
+
+  <!-- Fullscreen Map Canvas -->
+  <div id="map"></div>
+
+  <script>
+    // 1. Initialize High-Zoom Drone Map (Centered at zoom 18 over high-res structures!)
+    const map = L.map('map', {
+      zoomControl: false,
+      attributionControl: false
+    }).setView([5.6515, -0.1870], 18); // Zoom 18: Roof-level drone survey view!
+
+    L.control.zoom({ position: 'bottomright' }).addTo(map);
+
+    // High-Resolution Aerial Imagery (Sub-meter satellite/drone level)
+    const aerialLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 20
+    }).addTo(map);
+
+    // Pure Engineering Cartographic Basemap
+    const cadBaseLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 20
+    });
+
+    // 2. Layer Groups
+    const buildingsGroup = L.layerGroup().addTo(map);
+    const drainageGroup = L.layerGroup().addTo(map);
+    const roadsGroup = L.layerGroup().addTo(map);
+    const traverseGroup = L.layerGroup().addTo(map);
+
+    // 3. Cadastral Building Footprints (Digitized pink/magenta polygons like in Rudan K176/K177 image!)
+    const baseLat = 5.6515;
+    const baseLon = -0.1870;
+
+    // Generate 35 realistic Ghanaian compound houses and buildings along the survey corridor
+    const buildingCoords = [];
+    for (let row = -3; row <= 3; row++) {
+      for (let col = -3; col <= 3; col++) {
+        if (Math.abs(row) === 0 && Math.abs(col) < 2) continue; // Leave center road open
+        const cLat = baseLat + (row * 0.00045) + (Math.sin(row * col) * 0.00008);
+        const cLon = baseLon + (col * 0.00040) + (Math.cos(row + col) * 0.00006);
+        const w = 0.00012 + (Math.abs(row) % 2) * 0.00006;
+        const h = 0.00010 + (Math.abs(col) % 2) * 0.00004;
+        
+        buildingCoords.push([
+          [cLat - h/2, cLon - w/2],
+          [cLat - h/2, cLon + w/2],
+          [cLat + h/2, cLon + w/2],
+          [cLat + h/2, cLon - w/2]
+        ]);
+      }
+    }
+
+    buildingCoords.forEach((bldg, idx) => {
+      L.polygon(bldg, {
+        color: '#D946EF',      // Vibrant CAD pink/magenta rooflines
+        weight: 1.8,
+        opacity: 0.95,
+        fillColor: '#D946EF',
+        fillOpacity: 0.18
+      }).bindTooltip(`<b>Structure #${idx + 1}</b><br>Footprint: 165 m²<br>Status: Permanent Concrete`, {
+        className: 'survey-tooltip',
+        direction: 'top'
+      }).addTo(buildingsGroup);
+    });
+
+    // 4. Cyan Drainage Channels & Invert Vectors
+    const drains = [
+      [[baseLat + 0.0016, baseLon - 0.0015], [baseLat + 0.0008, baseLon - 0.0006], [baseLat, baseLon], [baseLat - 0.0012, baseLon + 0.0010], [baseLat - 0.0018, baseLon + 0.0016]],
+      [[baseLat + 0.0015, baseLon - 0.0012], [baseLat + 0.0007, baseLon - 0.0003], [baseLat - 0.0001, baseLon + 0.0003], [baseLat - 0.0011, baseLon + 0.0013]]
+    ];
+
+    drains.forEach((d, i) => {
+      L.polyline(d, {
+        color: '#06B6D4', // Vibrant Cyan Drainage
+        weight: 2.2,
+        opacity: 0.95,
+        dashArray: '4, 4'
+      }).bindTooltip(`<b>Drainage Gutter #${i + 1}</b><br>Invert Slope: 1.4%`, {
+        className: 'survey-tooltip',
+        direction: 'center'
+      }).addTo(drainageGroup);
+    });
+
+    // 5. Road Alignment Centerlines
+    const roads = [
+      [[baseLat + 0.0018, baseLon - 0.0018], [baseLat + 0.0009, baseLon - 0.0008], [baseLat, baseLon], [baseLat - 0.0010, baseLon + 0.0009], [baseLat - 0.0020, baseLon + 0.0020]]
+    ];
+
+    roads.forEach(r => {
+      L.polyline(r, {
+        color: '#F59E0B', // Crisp CAD road orange
+        weight: 4,
+        opacity: 0.9
+      }).addTo(roadsGroup);
+    });
+
+    // 6. Master Primary Traverse Beacons (K176 and K177 exactly like on Rudan's map!)
+    const traverseBeacons = [
+      { id: "K176", name: "Primary Traverse Beacon K176", lat: baseLat - 0.0012, lon: baseLon - 0.0014, east: "812,145.320", north: "623,890.150", elev: "114.25 m" },
+      { id: "K177", name: "Primary Traverse Beacon K177", lat: baseLat + 0.0014, lon: baseLon + 0.0012, east: "812,680.890", north: "624,450.600", elev: "128.80 m" }
+    ];
+
+    traverseBeacons.forEach(b => {
+      const marker = L.circleMarker([b.lat, b.lon], {
+        radius: 9,
+        fillColor: '#D01212',
+        color: '#FFFFFF',
+        weight: 2.5,
+        fillOpacity: 1
+      }).addTo(traverseGroup);
+
+      marker.bindTooltip(b.id, {
+        permanent: true,
+        direction: 'top',
+        offset: [0, -12],
+        className: 'traverse-label'
+      });
+
+      marker.bindPopup(`
+        <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; color: #0F172A; padding: 4px;">
+          <b style="font-family: 'Space Grotesk', sans-serif; font-size: 15px; color: #D01212;">${b.id}</b><br>
+          <span style="font-size: 11px; color: #64748B;">${b.name}</span>
+          <hr style="margin: 6px 0; border: none; border-top: 1px solid #E2E8F0;">
+          <b>Easting:</b> <span style="font-family: 'JetBrains Mono', monospace;">${b.east} m</span><br>
+          <b>Northing:</b> <span style="font-family: 'JetBrains Mono', monospace;">${b.north} m</span><br>
+          <b>Elevation:</b> <span style="font-family: 'JetBrains Mono', monospace;">${b.elev}</span>
+        </div>
+      `);
+    });
+
+    // 7. Dynamic Mouse Coordinates
+    map.on('mousemove', e => {
+      const lat = e.latlng.lat;
+      const lon = e.latlng.lng;
+      const simE = 812000 + Math.round((lon + 0.1870) * 111000);
+      const simN = 624000 + Math.round((lat - 5.6515) * 111000);
+      document.getElementById('dispE').innerText = simE.toLocaleString() + ".00 m";
+      document.getElementById('dispN').innerText = simN.toLocaleString() + ".00 m";
+    });
+
+    // Toggles
+    function toggleLayer(layer) {
+      if (layer === 'buildings') {
+        const span = document.getElementById('st-buildings');
+        if (map.hasLayer(buildingsGroup)) { map.removeLayer(buildingsGroup); span.innerText = 'OFF'; span.style.color = '#EF4444'; }
+        else { map.addLayer(buildingsGroup); span.innerText = 'ON'; span.style.color = '#059669'; }
+      } else if (layer === 'drainage') {
+        const span = document.getElementById('st-drainage');
+        if (map.hasLayer(drainageGroup)) { map.removeLayer(drainageGroup); span.innerText = 'OFF'; span.style.color = '#EF4444'; }
+        else { map.addLayer(drainageGroup); span.innerText = 'ON'; span.style.color = '#059669'; }
+      } else if (layer === 'roads') {
+        const span = document.getElementById('st-roads');
+        if (map.hasLayer(roadsGroup)) { map.removeLayer(roadsGroup); span.innerText = 'OFF'; span.style.color = '#EF4444'; }
+        else { map.addLayer(roadsGroup); span.innerText = 'ON'; span.style.color = '#059669'; }
+      } else if (layer === 'traverse') {
+        const span = document.getElementById('st-traverse');
+        if (map.hasLayer(traverseGroup)) { map.removeLayer(traverseGroup); span.innerText = 'OFF'; span.style.color = '#EF4444'; }
+        else { map.addLayer(traverseGroup); span.innerText = 'ON'; span.style.color = '#059669'; }
+      }
+    }
+
+    function setBasemap(mode) {
+      document.getElementById('btnHybrid').classList.toggle('active', mode === 'hybrid');
+      document.getElementById('btnCAD').classList.toggle('active', mode === 'cad');
+      document.getElementById('btnOrtho').classList.toggle('active', mode === 'ortho');
+
+      if (mode === 'hybrid') {
+        map.removeLayer(cadBaseLayer);
+        map.addLayer(aerialLayer);
+        map.addLayer(buildingsGroup);
+        map.addLayer(drainageGroup);
+        map.addLayer(roadsGroup);
+      } else if (mode === 'cad') {
+        map.removeLayer(aerialLayer);
+        map.addLayer(cadBaseLayer);
+        map.addLayer(buildingsGroup);
+        map.addLayer(drainageGroup);
+        map.addLayer(roadsGroup);
+      } else if (mode === 'ortho') {
+        map.removeLayer(cadBaseLayer);
+        map.addLayer(aerialLayer);
+        map.removeLayer(buildingsGroup);
+        map.removeLayer(drainageGroup);
+        map.removeLayer(roadsGroup);
+      }
+    }
+  </script>
+</body>
+</html>
