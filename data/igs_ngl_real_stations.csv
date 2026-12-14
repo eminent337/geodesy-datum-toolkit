@@ -1,0 +1,9 @@
+station_id,location,lat_deg,lon_deg,ellipsoidal_h_m,source
+ALGO,"Algonquin Park, ON, Canada",45.955800217,-78.071367097,200.8971071,Nevada_Geodetic_Laboratory_UNR
+BJCO,"Cotonou, Benin (West Africa)",6.384664508,2.4500219000000243,30.7374737,Nevada_Geodetic_Laboratory_UNR
+DAKR,"Dakar, Senegal (West Africa)",14.721235422,-17.439465549,51.8177473,Nevada_Geodetic_Laboratory_UNR
+NKLG,"Libreville, Gabon (Central/West Africa)",0.353905644,9.67212396399998,31.5215514,Nevada_Geodetic_Laboratory_UNR
+RABT,"Rabat, Morocco (North Africa)",33.99810366,-6.854289218,90.1044493,Nevada_Geodetic_Laboratory_UNR
+STJO,"St. John's, NL, Canada",47.595239597,-52.67774923,152.8333154,Nevada_Geodetic_Laboratory_UNR
+UCAL,"Calgary, AB, Canada",51.079975634,-114.133850464,1118.5572013,Nevada_Geodetic_Laboratory_UNR
+YELL,"Yellowknife, NT, Canada",62.480894349,-114.480699761,180.8886036,Nevada_Geodetic_Laboratory_UNR

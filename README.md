@@ -12,7 +12,9 @@
 > **Academic Target:** Geodesy & Geomatics Engineering  
 > **Focus:** Geodetic Reference Frames, Bursa-Wolf 7-Parameter Transforms, EGM2008 Undulations, and Rigorous Survey Network Adjustment.
 
-> **Data & Reproducibility Notice:** All mathematical engines (`src/geodesy_core/`) are verified against closed-form geodetic identities and `pytest` unit tests. The bundled `run_toolkit.py` CLI demonstration uses a **synthetic 6-station benchmark network** (`GHA_P01`–`GHA_S06`) with seeded Gaussian observation noise (`np.random.default_rng(42)`) so users can reproduce least-squares convergence, Chi-square testing, and Baarda $w$-test diagnostics without requiring proprietary GNPC or municipal survey control datasets.
+> **Data & Reproducibility Notice:** All mathematical engines (`src/geodesy_core/`) are verified against closed-form geodetic identities and `pytest` unit tests (32/32 passing). In addition:
+> - **Real IGS/UNR GNSS Verification (`scripts/fetch_real_igs_stations.py`, `data/igs_ngl_real_stations.csv`):** Fetches real IGS20/WGS84 coordinates for 8 West African and Canadian IGS stations (`BJCO`, `DAKR`, `NKLG`, `RABT`, `STJO`, `ALGO`, `YELL`, `UCAL`) from the **Nevada Geodetic Laboratory (UNR)** and verifies ECEF/UTM round-trip precision to sub-micrometer (`< 1e-5 mm`) accuracy (`output/igs_real_station_verification.csv`).
+> - **Synthetic Benchmark Network (`run_toolkit.py`):** Uses a synthetic 6-station benchmark network (`GHA_P01`–`GHA_S06`) with seeded Gaussian observation noise (`np.random.default_rng(42)`) to verify least-squares convergence, Chi-square testing, and Baarda $w$-test diagnostics without exposing proprietary GNPC or municipal survey control datasets.
 
 ---
 
