@@ -8,9 +8,11 @@
 [![Geodesy](https://img.shields.io/badge/Geodesy-Gauss--Markov%20LSE-purple.svg)]()
 
 > **Author:** Peter Aryee  
-> **Contact:** [paryee.geospatial@gmail.com](mailto:paryee.geospatial@gmail.com) | [LinkedIn](https://linkedin.com/in/peter-aryee-geospatial)  
-> **Academic Target:** Geodesy & Geomatics Engineering (UNB, Calgary, Hannover, Stuttgart)  
+> **Contact:** [paryee.geospatial@gmail.com](mailto:paryee.geospatial@gmail.com) | [LinkedIn](https://linkedin.com/in/paryee-geospatial)  
+> **Academic Target:** Geodesy & Geomatics Engineering  
 > **Focus:** Geodetic Reference Frames, Bursa-Wolf 7-Parameter Transforms, EGM2008 Undulations, and Rigorous Survey Network Adjustment.
+
+> **Data & Reproducibility Notice:** All mathematical engines (`src/geodesy_core/`) are verified against closed-form geodetic identities and `pytest` unit tests. The bundled `run_toolkit.py` CLI demonstration uses a **synthetic 6-station benchmark network** (`GHA_P01`–`GHA_S06`) with seeded Gaussian observation noise (`np.random.default_rng(42)`) so users can reproduce least-squares convergence, Chi-square testing, and Baarda $w$-test diagnostics without requiring proprietary GNPC or municipal survey control datasets.
 
 ---
 
@@ -113,7 +115,7 @@ geodesy-datum-toolkit/
 ├── output/
 │   ├── survey_network_map.html   # Interactive Web GIS Folium map with error ellipses
 │   ├── geodesy_diagnostics.png   # 4-panel 300 DPI scientific diagnostic plot
-│   ├── adjusted_coordinates.csv  # Empirical coordinate precision & standard deviations
+│   ├── adjusted_coordinates.csv  # Benchmark coordinate precision (synthetic demo network)
 │   └── adjustment_report.md      # Comprehensive engineering adjustment certificate
 ├── notebooks/
 │   └── 01_network_adjustment_walkthrough.ipynb # Interactive Jupyter demonstration

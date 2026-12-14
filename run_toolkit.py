@@ -3,7 +3,7 @@
 Geodesy Datum Toolkit CLI Driver
 ================================
 Executes an end-to-end geodetic network adjustment and datum transformation
-workflow on a realistic regional geodetic survey control network.
+workflow on a synthetic 3D benchmark survey network for solver verification.
 
 Generates:
   - output/survey_network_map.html
@@ -50,11 +50,12 @@ from geodesy_core import (
 
 def build_survey_network() -> Tuple[NetworkAdjustment, Dict[str, Tuple[float, float, float]]]:
     """
-    Construct a realistic 3D primary geodetic survey network in UTM Zone 30N (WGS 84).
+    Construct a synthetic 3D benchmark geodetic survey network in UTM Zone 30N (WGS 84).
     Contains 2 fixed control pillars and 4 free survey stations linked by
-    EDM/GNSS distance baselines, reciprocal theodolite azimuths, and differential leveling.
+    simulated EDM/GNSS distance baselines, azimuths, and differential leveling
+    with seeded Gaussian noise for reproducible solver verification.
     """
-    # Ground truth coordinates (Easting, Northing, Height in meters)
+    # Synthetic ground-truth coordinates for benchmark verification (Easting, Northing, Height in meters)
     true_coords = {
         "GHA_P01": (810250.000, 620500.000, 65.450),    # Fixed Base 1 (Accra / Legon)
         "GHA_P02": (825400.000, 635100.000, 142.800),   # Fixed Base 2 (Shai Hills)

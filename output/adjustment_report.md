@@ -1,5 +1,5 @@
 # 📐 Geodetic Survey Network Adjustment Report
-**Project:** Southern Ghana Primary Geodetic Control Network  
+**Project:** Synthetic Benchmark 3D Geodetic Network (Demo Fixture)  
 **Execution Timestamp:** 2026-10-18 08:13:00  
 **Software Engine:** `geodesy-datum-toolkit v1.0.0` (Rigorous Gauss-Markov Least-Squares Engine)  
 
